@@ -1,0 +1,439 @@
+/**
+ * Kivuli theme (Foxfire) — Tailwind v4 entry. Generated FROM src/ui/tokens/tokens.json;
+ * tests/ui/tokens.test.ts fails if the two drift. Components never hardcode a color,
+ * size, spacing, radius, shadow, or duration: only semantic utilities defined here.
+ *
+ * Theming: dark (Umbra Teal) is the brand-native default on :root; [data-theme="light"]
+ * flips the semantic variables. Storybook and the shell toggle `data-theme` on <html>.
+ * Depth is flat & crisp — surface hue tiers + hairline edges, no drop shadows.
+ */
+
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "tailwindcss";
+
+/* ---------- semantic variables (per theme) ------------------------------------------ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --surface-sunken: #0f1c1a;
+  --surface: #091413;
+  --surface-raised: #122120;
+  --surface-overlay: #18302c;
+  --surface-hover: rgba(132, 171, 164, 0.08);
+  --surface-pressed: rgba(132, 171, 164, 0.14);
+  --border: #21413c;
+  --border-subtle: #18302c;
+  --border-strong: #2c544e;
+  --text: #e9f2ef;
+  --text-muted: #84aba4;
+  --text-faint: #6e9c94;
+  --text-inverse: #091413;
+  --accent: #34cfb0;
+  --accent-hover: #5fdcc3;
+  --accent-pressed: #28a98f;
+  --accent-soft: rgba(52, 207, 176, 0.12);
+  --accent-border: rgba(52, 207, 176, 0.35);
+  --on-accent: #091413;
+  --value: #f4c97a;
+  --value-soft: rgba(244, 201, 122, 0.12);
+  --flare: #f4c97a;
+  --flare-soft: rgba(244, 201, 122, 0.14);
+  --success: #34cfb0;
+  --success-soft: rgba(52, 207, 176, 0.12);
+  --warning: #ee9a52;
+  --warning-soft: rgba(238, 154, 82, 0.12);
+  --danger: #f08a7a;
+  --danger-strong: #d2503c;
+  --danger-soft: rgba(240, 138, 122, 0.12);
+  --info: #84aba4;
+  --info-soft: rgba(132, 171, 164, 0.12);
+  --focus-ring: #34cfb0;
+  --scrim: rgba(0, 0, 0, 0.64);
+  --shadow-1: 0 0 0 1px rgba(233, 242, 239, 0.06);
+  --shadow-2: 0 0 0 1px rgba(233, 242, 239, 0.08);
+  --shadow-3: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --glow: 0 0 24px rgba(244, 201, 122, 0.16);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --surface-sunken: #cfe0dc;
+  --surface: #dceae6;
+  --surface-raised: #ecf1f1;
+  --surface-overlay: #ffffff;
+  --surface-hover: rgba(9, 20, 19, 0.05);
+  --surface-pressed: rgba(9, 20, 19, 0.09);
+  --border: #9dbdb6;
+  --border-subtle: #b6d2cc;
+  --border-strong: #5c8b83;
+  --text: #091413;
+  --text-muted: #2c544e;
+  --text-faint: #3e6e66;
+  --text-inverse: #e9f2ef;
+  --accent: #1e8e78;
+  --accent-hover: #146253;
+  --accent-pressed: #28a98f;
+  --accent-soft: rgba(30, 142, 120, 0.1);
+  --accent-border: rgba(30, 142, 120, 0.35);
+  --on-accent: #091413;
+  --value: #6e5320;
+  --value-soft: rgba(110, 83, 32, 0.1);
+  --flare: #6e5320;
+  --flare-soft: rgba(110, 83, 32, 0.1);
+  --success: #1e8e78;
+  --success-soft: rgba(30, 142, 120, 0.1);
+  --warning: #9a5a18;
+  --warning-soft: rgba(154, 90, 24, 0.1);
+  --danger: #b5402e;
+  --danger-strong: #d2503c;
+  --danger-soft: rgba(181, 64, 46, 0.1);
+  --info: #3e6e66;
+  --info-soft: rgba(62, 110, 102, 0.1);
+  --focus-ring: #1e8e78;
+  --scrim: rgba(9, 20, 19, 0.45);
+  --shadow-1: 0 0 0 1px rgba(9, 20, 19, 0.08);
+  --shadow-2: 0 0 0 1px rgba(9, 20, 19, 0.1);
+  --shadow-3: 0 16px 40px rgba(9, 20, 19, 0.18);
+  --glow: 0 0 24px rgba(214, 170, 85, 0.18);
+}
+
+/* Motion + layout tokens (theme-invariant). */
+:root {
+  --motion-instant: 80ms;
+  --motion-fast: 160ms;
+  --motion-base: 240ms;
+  --motion-slow: 360ms;
+  --popup-w: 360px;
+  --popup-h: 600px;
+  --expanded-max-w: 480px;
+}
+
+/* ---------- Tailwind theme ----------------------------------------------------------- */
+
+@theme {
+  /* Wipe the stock palette + fonts: only Kivuli tokens may appear in markup. */
+  --color-*: initial;
+  --font-*: initial;
+  --shadow-*: initial;
+  --radius-*: initial;
+
+  --font-display:
+    "Bricolage Grotesque Variable", "Bricolage Grotesque", "Geist Variable", system-ui,
+    sans-serif;
+  --font-sans:
+    "Geist Variable", "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono:
+    "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Raw palette (tokens.json color.palette) — prefer semantic utilities below. */
+  --color-teal-950: #050c0b;
+  --color-teal-900: #091413;
+  --color-teal-800: #0f1c1a;
+  --color-teal-750: #122120;
+  --color-teal-700: #18302c;
+  --color-teal-600: #21413c;
+  --color-teal-500: #2c544e;
+  --color-teal-400: #3e6e66;
+  --color-teal-300: #5c8b83;
+  --color-teal-250: #6e9c94;
+  --color-teal-200: #84aba4;
+  --color-teal-150: #9dbdb6;
+  --color-teal-100: #b6d2cc;
+  --color-teal-75: #cfe0dc;
+  --color-teal-50: #dceae6;
+  --color-teal-25: #ecf1f1;
+  --color-moonlit-100: #e9f2ef;
+  --color-gold-800: #6e5320;
+  --color-gold-700: #9a7530;
+  --color-gold-600: #d6aa55;
+  --color-gold-500: #f4c97a;
+  --color-gold-400: #f7d896;
+  --color-gold-300: #fae6bd;
+  --color-verdigris-800: #146253;
+  --color-verdigris-700: #1e8e78;
+  --color-verdigris-600: #28a98f;
+  --color-verdigris-500: #34cfb0;
+  --color-verdigris-400: #5fdcc3;
+  --color-verdigris-100: #d7f6ef;
+  --color-coral-700: #b5402e;
+  --color-coral-600: #d2503c;
+  --color-coral-500: #f08a7a;
+  --color-coral-400: #f4a99b;
+  --color-amber-700: #9a5a18;
+  --color-amber-600: #c9772a;
+  --color-amber-500: #ee9a52;
+  --color-amber-100: #fbe8d6;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Radius scale (tokens.json radius). */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Easings (tokens.json motion.easing). */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --ease-overshoot: cubic-bezier(0.34, 1.3, 0.4, 1);
+
+  /* Animations. */
+  --animate-fade-in: fade-in var(--motion-base) var(--ease-standard) both;
+  --animate-scale-in: scale-in var(--motion-base) var(--ease-overshoot) both;
+  --animate-slide-up: slide-up var(--motion-base) var(--ease-decelerate) both;
+  --animate-slide-down: slide-down var(--motion-base) var(--ease-decelerate) both;
+  --animate-toast-in: toast-in var(--motion-base) var(--ease-decelerate) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-spin-slow: spin 1.2s linear infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes slide-down {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+/* Semantic colors + shadows resolve through the live per-theme variables. */
+@theme inline {
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-pressed: var(--surface-pressed);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-content: var(--text);
+  --color-content-muted: var(--text-muted);
+  --color-content-faint: var(--text-faint);
+  --color-content-inverse: var(--text-inverse);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-border: var(--accent-border);
+  --color-on-accent: var(--on-accent);
+  --color-value: var(--value);
+  --color-value-soft: var(--value-soft);
+  --color-flare: var(--flare);
+  --color-flare-soft: var(--flare-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-focus: var(--focus-ring);
+  --color-scrim: var(--scrim);
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+  --shadow-glow: var(--glow);
+}
+
+/* ---------- type scale (tokens.json typography.scale) -------------------------------- */
+
+@utility text-display {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+@utility text-hero {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+@utility text-heading-lg {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+@utility text-heading {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+@utility text-body {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 450;
+}
+@utility text-body-strong {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+@utility text-body-sm {
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 450;
+}
+@utility text-caption {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+}
+@utility text-micro {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+}
+@utility text-mono-display {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+@utility text-mono-body {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+@utility text-mono-caption {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- base --------------------------------------------------------------------- */
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* A definite height chain in every surface (popup, side panel, tab): the
+     app Frame is `h-full` and hosts the overlay portal, and a chain broken by
+     height:auto collapses it to content height — bottom sheets then anchor
+     mid-viewport. Shells size themselves with h-dvh; this keeps any h-full
+     descendant honest too. */
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    background: var(--surface);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  /* Focus is always visible, never default-outline. */
+  :focus {
+    outline: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
