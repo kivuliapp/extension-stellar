@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Kivuli test bench: send yourself a stealth payment on Stellar testnet</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header class="head">
+        <h1>Kivuli test bench</h1>
+        <p class="lede">
+          Stealth receiving needs a counterparty: a fresh Kivuli install shows nothing until
+          somebody pays it. This page is that somebody, and it doubles as the dApp for
+          provider smoke tests. The loop:
+        </p>
+        <ol class="steps">
+          <li>Load the extension unpacked, create a wallet, and copy your meta-address from
+            Kivuli's Receive screen.</li>
+          <li>Fund the bench wallet below with friendbot.</li>
+          <li>Pay your own meta-address, watch the note land in Kivuli's inbox, and sweep it.</li>
+          <li>Connect this page to Kivuli in section 4 and check the address it reports: it
+            should be unique to this origin, not an address you see anywhere else.</li>
+        </ol>
+        <p class="warn">
+          Stellar testnet only. Everything here runs on friendbot money; there is no mainnet
+          mode. The bench wallet's secret sits in this browser's localStorage, so never send
+          it anything you care about.
+        </p>
+      </header>
+
+      <section class="card">
+        <h2>1 · Bench wallet</h2>
+        <p class="hint">
+          A throwaway Stellar keypair, created on first load and kept in localStorage. It
+          plays the ordinary funded wallet: the sender behind both payment panels below.
+          Friendbot hands new testnet accounts 10,000 XLM.
+        </p>
+        <dl class="kv">
+          <div><dt>Address</dt><dd id="bench-address" class="mono">-</dd></div>
+          <div><dt>Balance</dt><dd id="bench-balance" class="mono">-</dd></div>
+        </dl>
+        <div class="row" style="margin-top: 0.9rem">
+          <button id="bench-fund" type="button" class="btn">Fund with friendbot</button>
+          <button id="bench-refresh" type="button" class="btn btn-sm btn-quiet">Refresh balance</button>
+          <button id="bench-rotate" type="button" class="btn btn-sm btn-quiet">Forget and create new</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2 · Pay a plain address</h2>
+        <p class="hint">
+          What an exchange or any ordinary wallet does when someone pays a Kivuli receive
+          address: a classic Stellar payment, nothing stealthy about the transaction itself.
+          Paste a receive address from Kivuli (an ordinary G account) or any testnet address.
+          If the account is not on the ledger yet, the bench sends createAccount instead,
+          which needs at least 1 XLM.
+        </p>
+        <label class="field">
+          <span>Destination address</span>
+          <input id="plain-dest" type="text" spellcheck="false" placeholder="G… (a Kivuli receive address)" />
+        </label>
+        <label class="field field-inline">
+          <span>Amount (XLM)</span>
+          <input id="plain-amount" type="text" inputmode="decimal" value="5" spellcheck="false" />
+        </label>
+        <button id="plain-send" type="button" class="btn">Send XLM</button>
+        <div id="plain-result" class="result" hidden></div>
+      </section>
+
+      <section class="card">
+        <h2>3 · Pay a meta-address (stealth)</h2>
+        <p class="hint">
+          Copy your meta-address from Kivuli's Receive screen. The bench derives a fresh
+          one-time account from it, funds that account, and publishes an announcement only
+          you can match: two transactions, both signed locally by the bench wallet, no
+          prompts.
+        </p>
+        <label class="field">
+          <span>Recipient meta-address</span>
+          <textarea id="meta" rows="3" spellcheck="false" placeholder="0x02… or st:0x02… (from Kivuli's Receive screen)"></textarea>
+        </label>
+        <label class="field field-inline">
+          <span>Amount (XLM)</span>
+          <input id="meta-amount" type="text" inputmode="decimal" value="25" spellcheck="false" />
+        </label>
+        <p class="hint hint-tight">
+          The one-time account is created from scratch, so the amount must cover its 1 XLM
+          reserve plus the sweep's own fee. 25 is comfortable; below about 1.1 nothing works.
+        </p>
+        <button id="meta-send" type="button" class="btn">Send stealth payment</button>
+        <div id="meta-result" class="result" hidden></div>
+      </section>
+
+      <section class="card">
+        <h2>4 · Provider smoke tests</h2>
+        <p class="hint">
+          Exercises the injected Freighter-compatible API (window.kivuli, falling back to
+          window.freighterApi) the way a Stellar dApp would. Every signing call should raise
+          Kivuli's approval UI. Failures come back as values ({ error }), not rejections;
+          the log shows both.
+        </p>
+        <p id="provider-status" class="empty">Looking for an injected wallet…</p>
+        <dl id="connection" class="kv" hidden>
+          <div><dt>Connected</dt><dd id="connected-address" class="mono">-</dd></div>
+        </dl>
+        <div class="row" style="margin-top: 0.9rem">
+          <button id="t-access" type="button" class="btn btn-sm" disabled>requestAccess</button>
+          <button id="t-network" type="button" class="btn btn-sm" disabled>getNetwork</button>
+          <button id="t-details" type="button" class="btn btn-sm" disabled>getNetworkDetails</button>
+          <button id="t-message" type="button" class="btn btn-sm" disabled>signMessage</button>
+        </div>
+        <p class="hint hint-tight">
+          The transaction test builds a 1-op payment of 0.1 XLM from the connected account
+          back to the bench wallet. Signing works on an unfunded account, but building needs
+          its sequence number and submitting needs a balance: friendbot it first.
+        </p>
+        <div class="row" style="margin-top: 0.5rem">
+          <button id="t-fund" type="button" class="btn btn-sm" disabled>Friendbot connected account</button>
+          <button id="t-tx" type="button" class="btn btn-sm" disabled>signTransaction (0.1 XLM to bench)</button>
+          <button id="t-submit" type="button" class="btn btn-sm" disabled>Submit signed XDR</button>
+        </div>
+        <details class="reveal">
+          <summary>Adversarial payloads</summary>
+          <p class="hint hint-tight">
+            Shapes a hostile site would use. Kivuli refuses to sign as any account other
+            than this origin's; a transaction whose SOURCE is a foreign account can still be
+            signed (a signature can be a legitimate co-signature), but the prompt must warn
+            about the mismatch plainly. Reject it when it does.
+          </p>
+          <div class="row" style="margin-top: 0.5rem">
+            <button id="t-foreign" type="button" class="btn btn-sm btn-quiet" disabled>signTransaction, foreign source</button>
+            <button id="t-garbage" type="button" class="btn btn-sm btn-quiet" disabled>signMessage, binary garbage</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Log</h2>
+        <div class="row">
+          <p class="hint hint-tight" style="flex: 1; margin: 0">
+            Everything on this page talks to horizon-testnet.stellar.org,
+            friendbot.stellar.org, and (for the stealth send) soroban-testnet.stellar.org.
+          </p>
+          <button id="clear-log" type="button" class="btn btn-sm btn-quiet">Clear log</button>
+        </div>
+        <pre id="log" class="log" aria-live="polite"></pre>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
