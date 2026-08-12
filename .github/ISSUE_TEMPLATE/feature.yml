@@ -1,0 +1,32 @@
+name: Feature request
+description: Propose a change or an addition
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kivuli's v1 scope is deliberately narrow (see the README), so the most useful
+        requests explain the problem before the solution.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What can't you do today, or what is harder than it should be?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: What you would like to happen. Sketches and half-formed ideas are fine.
+    validations:
+      required: true
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy considerations
+      description: Kivuli exists to keep wallets unlinkable. If the idea touches what sites, servers, or chains can observe, say what you think the impact is.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

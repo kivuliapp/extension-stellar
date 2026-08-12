@@ -1,0 +1,102 @@
+# CI for every pull request and every push to main.
+#
+# One job carries the release-blocking pipeline in the order a maintainer runs
+# it locally: typecheck, tests, the hardened extension build (finalize-dist
+# verifies itself and fails loudly), then the same packaging step
+# `npm run release` performs, so a green run proves the zip a release would
+# ship. The packaged zip is uploaded as a workflow artifact for manual smoke
+# tests. The bench build rides a second, smaller job: it protects the tester
+# counterparty page without holding up the extension pipeline.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, test, build, package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build the extension (vite build + finalize-dist)
+        run: npm run build
+
+      # No pinned manifest key yet: docs/release.md documents generating the
+      # release keypair before the first public release. What finalize-dist
+      # must have guaranteed is that web_accessible_resources is gone and the
+      # manifest's content scripts point at files that shipped.
+      - name: Verify the hardened dist
+        run: |
+          node --input-type=module -e "
+            import { existsSync, readFileSync } from 'node:fs';
+            const m = JSON.parse(readFileSync('dist/manifest.json', 'utf8'));
+            if (m.web_accessible_resources) { console.error('web_accessible_resources survived finalize-dist'); process.exit(1); }
+            const scripts = (m.content_scripts ?? []).flatMap((cs) => cs.js ?? []);
+            if (scripts.length === 0) { console.error('manifest lists no content scripts'); process.exit(1); }
+            for (const f of scripts) {
+              if (!existsSync('dist/' + f)) { console.error('manifest points at missing content script ' + f); process.exit(1); }
+            }
+            console.log('dist verified: no web_accessible_resources, content scripts present (' + scripts.join(', ') + ')');
+          "
+
+      # npm run release is build + make-release-zip; the build already ran, so
+      # only the packaging half runs here. The packer re-verifies the version
+      # match and the zip layout before writing anything.
+      - name: Package the release zip
+        run: node scripts/make-release-zip.mjs
+
+      - name: Check zip integrity
+        run: unzip -t release/kivuli-extension-stellar-v*.zip
+
+      - name: Upload the zip as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kivuli-extension-stellar-zip
+          path: release/kivuli-extension-stellar-v*.zip
+          if-no-files-found: error
+
+  bench:
+    name: Bench builds
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the bench
+        run: npm run demo:build

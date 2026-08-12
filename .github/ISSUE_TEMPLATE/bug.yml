@@ -1,0 +1,78 @@
+name: Bug report
+description: Something in the extension or the test bench behaves wrong
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Two rules before anything else:
+
+        - **Never paste a recovery phrase, private key, or passcode here.** Support will never ask for them, and neither will we.
+        - **Security vulnerabilities do not belong in public issues.** Use the private path in [SECURITY.md](../blob/main/SECURITY.md) instead.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Open Kivuli for Stellar, go to Settings, then About, and copy the version shown there. It must match a changelog entry.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and OS
+      placeholder: "Chrome 138 on macOS 15"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where it happened
+      options:
+        - Popup
+        - Side panel
+        - Expanded tab
+        - Approval window
+        - On a dApp page (provider)
+        - Test bench
+        - Somewhere else / not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      description: This build runs on Stellar testnet only; no real funds are involved.
+      options:
+        - Stellar Testnet
+        - Not network-related / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps from a known starting point. If money moved unexpectedly, say so plainly and include transaction hashes if you have them.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: State logs
+      description: In Kivuli, go to Settings, then Advanced, then State logs, and press "Copy for support". The paste is privacy-safe by design (no keys, no secrets); paste it here as-is.
+      render: text
