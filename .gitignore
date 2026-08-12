@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+storybook-static/
+demo-dist/
+# The release signing key lives OUTSIDE the repo (~/.kivuli/release-key.pem);
+# this guard exists so a stray copy can never be committed.
+*.pem
+# Release zips are build products.
+release/
